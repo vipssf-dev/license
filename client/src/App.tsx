@@ -11,7 +11,6 @@ import ExamSetup from "@/pages/exam-setup";
 import Exam from "@/pages/exam";
 import Results from "@/pages/results";
 import Analytics from "@/pages/analytics";
-import Leaderboard from "@/pages/leaderboard";
 
 function Router() {
   return (
@@ -21,7 +20,6 @@ function Router() {
       <Route path="/exam" component={Exam} />
       <Route path="/results" component={Results} />
       <Route path="/analytics" component={Analytics} />
-      <Route path="/leaderboard" component={Leaderboard} />
       <Route component={NotFound} />
     </Switch>
   );

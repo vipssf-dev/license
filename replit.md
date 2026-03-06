@@ -6,16 +6,20 @@ An Arabic RTL platform for teachers to practice for the Professional License Exa
 ## Architecture
 - **Frontend**: React + Vite + TanStack Query + Wouter + Tailwind + Shadcn UI
 - **Backend**: Express.js API
-- **Storage**: In-memory storage (MemStorage)
+- **Database**: PostgreSQL via Drizzle ORM (attempts persisted)
 - **Language**: Full Arabic RTL interface
 
 ## Key Files
 - `server/data/questions.ts` - Question bank extracted from PDFs (64 questions across 4 sections)
-- `shared/schema.ts` - TypeScript interfaces and Zod schemas
+- `shared/schema.ts` - Drizzle table definitions and Zod schemas
+- `server/db.ts` - Database connection (Drizzle + Neon serverless)
 - `server/routes.ts` - API endpoints
-- `server/storage.ts` - Storage layer (questions + attempts)
+- `server/storage.ts` - Storage layer (DatabaseStorage using PostgreSQL)
 - `client/src/App.tsx` - Main app with sidebar layout
 - `client/src/pages/` - All page components
+
+## Database Tables
+- `simulation_attempts` - Stores all exam attempt results (score, answers, section performance, etc.)
 
 ## Pages
 1. **Home** (`/`) - Dashboard with stats and section overview
@@ -23,7 +27,6 @@ An Arabic RTL platform for teachers to practice for the Professional License Exa
 3. **Exam** (`/exam`) - Take the exam with timer and question navigation
 4. **Results** (`/results`) - Detailed performance report with question review
 5. **Analytics** (`/analytics`) - Strength/weakness analysis
-6. **Leaderboard** (`/leaderboard`) - Honor board
 
 ## API Endpoints
 - `GET /api/sections` - List sections with question counts
@@ -31,7 +34,6 @@ An Arabic RTL platform for teachers to practice for the Professional License Exa
 - `POST /api/submit-exam` - Submit exam and get results
 - `GET /api/attempts?userName=...` - Get user's attempts
 - `GET /api/stats?userName=...` - Get performance analytics
-- `GET /api/leaderboard` - Get leaderboard data
 
 ## Question Sections
 1. شرح أسئلة تربوي عام (18 questions)

@@ -1,23 +1,18 @@
-import { type SimulationAttempt, type Question } from "@shared/schema";
+import { type Question, type SimulationAttempt, type InsertAttempt, simulationAttempts } from "@shared/schema";
 import { questionBank } from "./data/questions";
-import { randomUUID } from "crypto";
+import { db } from "./db";
+import { eq, desc } from "drizzle-orm";
 
 export interface IStorage {
   getQuestions(sections: string[], count: number): Question[];
   getQuestionsByIds(ids: number[]): Question[];
-  saveAttempt(attempt: Omit<SimulationAttempt, "id">): SimulationAttempt;
-  getAttemptsByUser(userName: string): SimulationAttempt[];
-  getAllAttempts(): SimulationAttempt[];
-  getAttemptById(id: string): SimulationAttempt | undefined;
+  saveAttempt(attempt: InsertAttempt): Promise<SimulationAttempt>;
+  getAttemptsByUser(userName: string): Promise<SimulationAttempt[]>;
+  getAllAttempts(): Promise<SimulationAttempt[]>;
+  getAttemptById(id: string): Promise<SimulationAttempt | undefined>;
 }
 
-export class MemStorage implements IStorage {
-  private attempts: Map<string, SimulationAttempt>;
-
-  constructor() {
-    this.attempts = new Map();
-  }
-
+export class DatabaseStorage implements IStorage {
   getQuestions(sections: string[], count: number): Question[] {
     let filtered = questionBank.filter((q) => sections.includes(q.section));
     const shuffled = [...filtered].sort(() => Math.random() - 0.5);
@@ -28,28 +23,27 @@ export class MemStorage implements IStorage {
     return questionBank.filter((q) => ids.includes(q.id));
   }
 
-  saveAttempt(attempt: Omit<SimulationAttempt, "id">): SimulationAttempt {
-    const id = randomUUID();
-    const fullAttempt: SimulationAttempt = { ...attempt, id };
-    this.attempts.set(id, fullAttempt);
-    return fullAttempt;
+  async saveAttempt(attempt: InsertAttempt): Promise<SimulationAttempt> {
+    const [result] = await db.insert(simulationAttempts).values(attempt).returning();
+    return result;
   }
 
-  getAttemptsByUser(userName: string): SimulationAttempt[] {
-    return Array.from(this.attempts.values())
-      .filter((a) => a.userName === userName)
-      .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+  async getAttemptsByUser(userName: string): Promise<SimulationAttempt[]> {
+    return db.select().from(simulationAttempts)
+      .where(eq(simulationAttempts.userName, userName))
+      .orderBy(desc(simulationAttempts.createdAt));
   }
 
-  getAllAttempts(): SimulationAttempt[] {
-    return Array.from(this.attempts.values()).sort(
-      (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime(),
-    );
+  async getAllAttempts(): Promise<SimulationAttempt[]> {
+    return db.select().from(simulationAttempts)
+      .orderBy(desc(simulationAttempts.createdAt));
   }
 
-  getAttemptById(id: string): SimulationAttempt | undefined {
-    return this.attempts.get(id);
+  async getAttemptById(id: string): Promise<SimulationAttempt | undefined> {
+    const [result] = await db.select().from(simulationAttempts)
+      .where(eq(simulationAttempts.id, id));
+    return result;
   }
 }
 
-export const storage = new MemStorage();
+export const storage = new DatabaseStorage();

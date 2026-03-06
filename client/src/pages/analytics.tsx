@@ -41,7 +41,8 @@ export default function Analytics() {
     setSearchName(userName);
   };
 
-  const formatDate = (dateStr: string) => {
+  const formatDate = (dateStr: string | null) => {
+    if (!dateStr) return "";
     return new Date(dateStr).toLocaleDateString("ar-SA", {
       year: "numeric",
       month: "short",
@@ -248,7 +249,7 @@ export default function Analytics() {
                           <p className="text-sm font-medium">
                             {attempt.correctCount}/{attempt.questionCount} صحيحة
                           </p>
-                          <p className="text-xs text-muted-foreground">{formatDate(attempt.date)}</p>
+                          <p className="text-xs text-muted-foreground">{formatDate(attempt.createdAt)}</p>
                         </div>
                       </div>
                       <div className="flex items-center gap-2 text-xs text-muted-foreground">

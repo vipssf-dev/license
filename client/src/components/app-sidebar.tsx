@@ -11,13 +11,12 @@ import {
   SidebarHeader,
   SidebarFooter,
 } from "@/components/ui/sidebar";
-import { Home, ClipboardCheck, BarChart3, Trophy, GraduationCap } from "lucide-react";
+import { Home, ClipboardCheck, BarChart3, GraduationCap } from "lucide-react";
 
 const menuItems = [
   { title: "الرئيسية", url: "/", icon: Home },
   { title: "اختبار محاكاة", url: "/exam-setup", icon: ClipboardCheck },
   { title: "تحليل الأداء", url: "/analytics", icon: BarChart3 },
-  { title: "لوحة التميز", url: "/leaderboard", icon: Trophy },
 ];
 
 export function AppSidebar() {

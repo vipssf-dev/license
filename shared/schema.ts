@@ -1,4 +1,6 @@
 import { z } from "zod";
+import { pgTable, uuid, varchar, integer, jsonb, timestamp } from "drizzle-orm/pg-core";
+import { createInsertSchema } from "drizzle-zod";
 
 export interface Question {
   id: number;
@@ -9,21 +11,25 @@ export interface Question {
   explanation: string;
 }
 
-export interface SimulationAttempt {
-  id: string;
-  userName: string;
-  questionCount: number;
-  timeSpent: number;
-  timeLimitSeconds: number;
-  score: number;
-  percentage: number;
-  correctCount: number;
-  wrongCount: number;
-  unansweredCount: number;
-  sectionPerformance: Record<string, { correct: number; total: number; percentage: number }>;
-  date: string;
-  answers: Record<number, number | null>;
-}
+export const simulationAttempts = pgTable("simulation_attempts", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  userName: varchar("user_name", { length: 255 }).notNull(),
+  questionCount: integer("question_count").notNull(),
+  timeSpent: integer("time_spent").notNull(),
+  timeLimitSeconds: integer("time_limit_seconds").notNull(),
+  score: integer("score").notNull(),
+  percentage: integer("percentage").notNull(),
+  correctCount: integer("correct_count").notNull(),
+  wrongCount: integer("wrong_count").notNull(),
+  unansweredCount: integer("unanswered_count").notNull(),
+  sectionPerformance: jsonb("section_performance").notNull().$type<Record<string, { correct: number; total: number; percentage: number }>>(),
+  answers: jsonb("answers").notNull().$type<Record<string, number | null>>(),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const insertAttemptSchema = createInsertSchema(simulationAttempts).omit({ id: true, createdAt: true });
+export type InsertAttempt = z.infer<typeof insertAttemptSchema>;
+export type SimulationAttempt = typeof simulationAttempts.$inferSelect;
 
 export const examConfigSchema = z.object({
   questionCount: z.number().min(5).max(50),

@@ -24,13 +24,13 @@ export async function registerRoutes(
     res.json(safeQuestions);
   });
 
-  app.post("/api/submit-exam", (req, res) => {
+  app.post("/api/submit-exam", async (req, res) => {
     const parsed = submitExamSchema.safeParse(req.body);
     if (!parsed.success) {
       return res.status(400).json({ message: parsed.error.message });
     }
 
-    const { userName, questionIds, answers, timeSpent, timeLimitSeconds, sections } = parsed.data;
+    const { userName, questionIds, answers, timeSpent, timeLimitSeconds } = parsed.data;
     const questions = storage.getQuestionsByIds(questionIds);
 
     let correctCount = 0;
@@ -70,7 +70,7 @@ export async function registerRoutes(
     const score = correctCount;
     const percentage = Math.round((correctCount / questions.length) * 100);
 
-    const attempt = storage.saveAttempt({
+    const attempt = await storage.saveAttempt({
       userName,
       questionCount: questions.length,
       timeSpent,
@@ -81,8 +81,7 @@ export async function registerRoutes(
       wrongCount,
       unansweredCount,
       sectionPerformance,
-      date: new Date().toISOString(),
-      answers: answers as Record<number, number | null>,
+      answers: answers as Record<string, number | null>,
     });
 
     const questionsWithAnswers = questions.map((q) => {
@@ -99,61 +98,30 @@ export async function registerRoutes(
     res.json({ attempt, questions: questionsWithAnswers });
   });
 
-  app.get("/api/attempts", (req, res) => {
+  app.get("/api/attempts", async (req, res) => {
     const userName = req.query.userName as string;
     if (userName) {
-      res.json(storage.getAttemptsByUser(userName));
+      res.json(await storage.getAttemptsByUser(userName));
     } else {
-      res.json(storage.getAllAttempts());
+      res.json(await storage.getAllAttempts());
     }
   });
 
-  app.get("/api/attempts/:id", (req, res) => {
-    const attempt = storage.getAttemptById(req.params.id);
+  app.get("/api/attempts/:id", async (req, res) => {
+    const attempt = await storage.getAttemptById(req.params.id);
     if (!attempt) {
       return res.status(404).json({ message: "Attempt not found" });
     }
     res.json(attempt);
   });
 
-  app.get("/api/leaderboard", (_req, res) => {
-    const allAttempts = storage.getAllAttempts();
-    const userMap = new Map<string, { attempts: number; bestScore: number; totalPercentage: number }>();
-
-    for (const attempt of allAttempts) {
-      const existing = userMap.get(attempt.userName);
-      if (existing) {
-        existing.attempts++;
-        existing.bestScore = Math.max(existing.bestScore, attempt.percentage);
-        existing.totalPercentage += attempt.percentage;
-      } else {
-        userMap.set(attempt.userName, {
-          attempts: 1,
-          bestScore: attempt.percentage,
-          totalPercentage: attempt.percentage,
-        });
-      }
-    }
-
-    const leaderboard = Array.from(userMap.entries())
-      .map(([name, data]) => ({
-        userName: name,
-        bestScore: data.bestScore,
-        attempts: data.attempts,
-        averageScore: Math.round(data.totalPercentage / data.attempts),
-      }))
-      .sort((a, b) => b.bestScore - a.bestScore);
-
-    res.json(leaderboard);
-  });
-
-  app.get("/api/stats", (req, res) => {
+  app.get("/api/stats", async (req, res) => {
     const userName = req.query.userName as string;
     if (!userName) {
       return res.status(400).json({ message: "userName is required" });
     }
 
-    const attempts = storage.getAttemptsByUser(userName);
+    const attempts = await storage.getAttemptsByUser(userName);
     const totalAttempts = attempts.length;
 
     if (totalAttempts === 0) {
@@ -176,12 +144,13 @@ export async function registerRoutes(
 
     const sectionTotals: Record<string, { totalPercentage: number; count: number }> = {};
     for (const attempt of attempts) {
-      for (const [section, perf] of Object.entries(attempt.sectionPerformance)) {
-        if (perf.total > 0) {
+      const perf = attempt.sectionPerformance as Record<string, { correct: number; total: number; percentage: number }>;
+      for (const [section, data] of Object.entries(perf)) {
+        if (data.total > 0) {
           if (!sectionTotals[section]) {
             sectionTotals[section] = { totalPercentage: 0, count: 0 };
           }
-          sectionTotals[section].totalPercentage += perf.percentage;
+          sectionTotals[section].totalPercentage += data.percentage;
           sectionTotals[section].count++;
         }
       }

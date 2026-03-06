@@ -4,7 +4,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
-import { ClipboardCheck, BookOpen, BarChart3, Trophy, ChevronLeft, GraduationCap } from "lucide-react";
+import { ClipboardCheck, BookOpen, BarChart3, ChevronLeft, GraduationCap } from "lucide-react";
 
 function useUserName() {
   return localStorage.getItem("examUserName") || "";
@@ -125,34 +125,19 @@ export default function Home() {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <Link href="/analytics">
-            <Card className="hover-elevate cursor-pointer">
-              <CardContent className="p-6 flex items-center gap-4">
-                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-md bg-chart-2/10 text-chart-2">
-                  <BarChart3 className="h-6 w-6" />
-                </div>
-                <div>
-                  <h3 className="font-medium" data-testid="link-analytics-card">تحليل نقاط القوة والضعف</h3>
-                  <p className="text-sm text-muted-foreground">اكتشف أقوى وأضعف الأقسام لديك</p>
-                </div>
-              </CardContent>
-            </Card>
-          </Link>
-          <Link href="/leaderboard">
-            <Card className="hover-elevate cursor-pointer">
-              <CardContent className="p-6 flex items-center gap-4">
-                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-md bg-chart-3/10 text-chart-3">
-                  <Trophy className="h-6 w-6" />
-                </div>
-                <div>
-                  <h3 className="font-medium" data-testid="link-leaderboard-card">لوحة التميز</h3>
-                  <p className="text-sm text-muted-foreground">شاهد أفضل النتائج بين المعلمين</p>
-                </div>
-              </CardContent>
-            </Card>
-          </Link>
-        </div>
+        <Link href="/analytics">
+          <Card className="hover-elevate cursor-pointer">
+            <CardContent className="p-6 flex items-center gap-4">
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-md bg-chart-2/10 text-chart-2">
+                <BarChart3 className="h-6 w-6" />
+              </div>
+              <div>
+                <h3 className="font-medium" data-testid="link-analytics-card">تحليل نقاط القوة والضعف</h3>
+                <p className="text-sm text-muted-foreground">اكتشف أقوى وأضعف الأقسام لديك</p>
+              </div>
+            </CardContent>
+          </Card>
+        </Link>
       </div>
     </div>
   );

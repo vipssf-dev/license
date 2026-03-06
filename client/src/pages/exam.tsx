@@ -142,7 +142,7 @@ export default function Exam() {
       localStorage.removeItem("examConfig");
       queryClient.invalidateQueries({ predicate: (query) => {
         const key = query.queryKey[0] as string;
-        return key === "/api/stats" || key === "/api/attempts" || key === "/api/leaderboard";
+        return key === "/api/stats" || key === "/api/attempts";
       }});
       setLocation("/results");
     } catch (e) {

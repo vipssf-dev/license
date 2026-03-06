@@ -32,7 +32,7 @@ export default function Home() {
           <div className="relative z-10">
             <div className="flex items-center gap-3 mb-4">
               <GraduationCap className="h-8 w-8" />
-              <h1 className="text-2xl font-bold" data-testid="text-main-heading">اختبار محاكاة الرخصة المهنية</h1>
+              <h1 className="text-2xl font-bold" data-testid="text-main-heading">اختبار محاكاة الرخصة المهنية - منسوبي مدرسة الرياض الابتدائية</h1>
             </div>
             <p className="text-primary-foreground/80 max-w-lg text-sm leading-relaxed mb-6" data-testid="text-description">
               تدرّب على اختبار الرخصة المهنية من خلال محاكاة واقعية للاختبار الحقيقي.

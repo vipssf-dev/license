@@ -1,18 +1,55 @@
-import { sql } from "drizzle-orm";
-import { pgTable, text, varchar } from "drizzle-orm/pg-core";
-import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
-export const users = pgTable("users", {
-  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  username: text("username").notNull().unique(),
-  password: text("password").notNull(),
+export interface Question {
+  id: number;
+  text: string;
+  options: string[];
+  correctAnswer: number;
+  section: string;
+  explanation: string;
+}
+
+export interface SimulationAttempt {
+  id: string;
+  userName: string;
+  questionCount: number;
+  timeSpent: number;
+  timeLimitSeconds: number;
+  score: number;
+  percentage: number;
+  correctCount: number;
+  wrongCount: number;
+  unansweredCount: number;
+  sectionPerformance: Record<string, { correct: number; total: number; percentage: number }>;
+  date: string;
+  answers: Record<number, number | null>;
+}
+
+export const examConfigSchema = z.object({
+  questionCount: z.number().min(5).max(50),
+  sections: z.array(z.string()).min(1),
+  timeLimitMinutes: z.number().min(0).max(120),
+  userName: z.string().min(1),
 });
 
-export const insertUserSchema = createInsertSchema(users).pick({
-  username: true,
-  password: true,
+export type ExamConfig = z.infer<typeof examConfigSchema>;
+
+export const submitExamSchema = z.object({
+  userName: z.string().min(1),
+  questionIds: z.array(z.number()),
+  answers: z.record(z.string(), z.number().nullable()),
+  timeSpent: z.number(),
+  timeLimitSeconds: z.number(),
+  sections: z.array(z.string()),
 });
 
-export type InsertUser = z.infer<typeof insertUserSchema>;
-export type User = typeof users.$inferSelect;
+export type SubmitExam = z.infer<typeof submitExamSchema>;
+
+export const SECTIONS = [
+  "شرح أسئلة تربوي عام",
+  "القسم اللفظي والكمي",
+  "تجميعات رخصة مهنية عام",
+  "ملزمة الرخصة المهنية تربوي",
+] as const;
+
+export type SectionName = (typeof SECTIONS)[number];

@@ -1,37 +1,54 @@
-import { type User, type InsertUser } from "@shared/schema";
+import { type SimulationAttempt, type Question } from "@shared/schema";
+import { questionBank } from "./data/questions";
 import { randomUUID } from "crypto";
 
-// modify the interface with any CRUD methods
-// you might need
-
 export interface IStorage {
-  getUser(id: string): Promise<User | undefined>;
-  getUserByUsername(username: string): Promise<User | undefined>;
-  createUser(user: InsertUser): Promise<User>;
+  getQuestions(sections: string[], count: number): Question[];
+  getQuestionsByIds(ids: number[]): Question[];
+  saveAttempt(attempt: Omit<SimulationAttempt, "id">): SimulationAttempt;
+  getAttemptsByUser(userName: string): SimulationAttempt[];
+  getAllAttempts(): SimulationAttempt[];
+  getAttemptById(id: string): SimulationAttempt | undefined;
 }
 
 export class MemStorage implements IStorage {
-  private users: Map<string, User>;
+  private attempts: Map<string, SimulationAttempt>;
 
   constructor() {
-    this.users = new Map();
+    this.attempts = new Map();
   }
 
-  async getUser(id: string): Promise<User | undefined> {
-    return this.users.get(id);
+  getQuestions(sections: string[], count: number): Question[] {
+    let filtered = questionBank.filter((q) => sections.includes(q.section));
+    const shuffled = [...filtered].sort(() => Math.random() - 0.5);
+    return shuffled.slice(0, count);
   }
 
-  async getUserByUsername(username: string): Promise<User | undefined> {
-    return Array.from(this.users.values()).find(
-      (user) => user.username === username,
+  getQuestionsByIds(ids: number[]): Question[] {
+    return questionBank.filter((q) => ids.includes(q.id));
+  }
+
+  saveAttempt(attempt: Omit<SimulationAttempt, "id">): SimulationAttempt {
+    const id = randomUUID();
+    const fullAttempt: SimulationAttempt = { ...attempt, id };
+    this.attempts.set(id, fullAttempt);
+    return fullAttempt;
+  }
+
+  getAttemptsByUser(userName: string): SimulationAttempt[] {
+    return Array.from(this.attempts.values())
+      .filter((a) => a.userName === userName)
+      .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+  }
+
+  getAllAttempts(): SimulationAttempt[] {
+    return Array.from(this.attempts.values()).sort(
+      (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime(),
     );
   }
 
-  async createUser(insertUser: InsertUser): Promise<User> {
-    const id = randomUUID();
-    const user: User = { ...insertUser, id };
-    this.users.set(id, user);
-    return user;
+  getAttemptById(id: string): SimulationAttempt | undefined {
+    return this.attempts.get(id);
   }
 }
 

@@ -10,7 +10,7 @@ An Arabic RTL platform for teachers to practice for the Professional License Exa
 - **Language**: Full Arabic RTL interface
 
 ## Key Files
-- `server/data/questions.ts` - Question bank extracted from PDFs (64 questions across 4 sections)
+- `server/data/questions.ts` - Question bank extracted from PDFs (153 questions across 5 sections)
 - `shared/schema.ts` - Drizzle table definitions and Zod schemas
 - `server/db.ts` - Database connection (Drizzle + Neon serverless)
 - `server/routes.ts` - API endpoints
@@ -40,3 +40,6 @@ An Arabic RTL platform for teachers to practice for the Professional License Exa
 2. القسم اللفظي والكمي (16 questions)
 3. تجميعات رخصة مهنية عام (14 questions)
 4. ملزمة الرخصة المهنية تربوي (16 questions)
+5. تجميعات الرخصة المهنية (89 questions) - extracted from PDFs eQiyasKefayat-00035 and eQiyasKefayat-00094
+
+**Total: 153 questions**

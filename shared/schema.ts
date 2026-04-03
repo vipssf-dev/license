@@ -56,6 +56,7 @@ export const SECTIONS = [
   "القسم اللفظي والكمي",
   "تجميعات رخصة مهنية عام",
   "ملزمة الرخصة المهنية تربوي",
+  "تجميعات الرخصة المهنية",
 ] as const;
 
 export type SectionName = (typeof SECTIONS)[number];

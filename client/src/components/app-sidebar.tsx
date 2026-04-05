@@ -30,8 +30,8 @@ export function AppSidebar() {
             <GraduationCap className="h-5 w-5" />
           </div>
           <div className="flex flex-col group-data-[collapsible=icon]:hidden">
-            <span className="text-sm font-bold" data-testid="text-app-title">الرخصة المهنية</span>
-            <span className="text-xs text-muted-foreground">منصة محاكاة الاختبار</span>
+            <span className="text-sm font-bold" data-testid="text-app-title">محاكي الرخصة</span>
+            <span className="text-xs text-muted-foreground">تدرّب على اختبار الرخصة المهنية</span>
           </div>
         </div>
       </SidebarHeader>

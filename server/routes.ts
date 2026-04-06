@@ -20,7 +20,10 @@ export async function registerRoutes(
     const sections = (req.query.sections as string)?.split(",") || [...SECTIONS];
     const count = parseInt(req.query.count as string) || 10;
     const questions = storage.getQuestions(sections, count);
-    const safeQuestions = questions.map(({ correctAnswer, explanation, ...q }) => q);
+    const safeQuestions = questions.map(({ correctAnswer, explanation, ...q }) => ({
+      ...q,
+      text: (q as any).text || (q as any).question || "",
+    }));
     res.json(safeQuestions);
   });
 
@@ -88,6 +91,7 @@ export async function registerRoutes(
       const original = questionBank.find((oq) => oq.id === q.id)!;
       return {
         ...q,
+        text: (q as any).text || (q as any).question || "",
         correctAnswer: original.correctAnswer,
         correctAnswerText: original.options[original.correctAnswer],
         explanation: original.explanation,

@@ -2,7 +2,6 @@ import { Link } from "wouter";
 import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ClipboardCheck, BookOpen, BarChart3, ChevronLeft, GraduationCap } from "lucide-react";
 
@@ -59,7 +58,7 @@ export default function Home() {
               ) : (
                 <div className="text-2xl font-bold" data-testid="text-total-questions">{totalQuestions}</div>
               )}
-              <p className="text-xs text-muted-foreground mt-1">سؤال من ٤ أقسام</p>
+              <p className="text-xs text-muted-foreground mt-1">سؤال في بنك الأسئلة</p>
             </CardContent>
           </Card>
 
@@ -96,33 +95,6 @@ export default function Home() {
               <p className="text-xs text-muted-foreground mt-1">من جميع المحاولات</p>
             </CardContent>
           </Card>
-        </div>
-
-        <div>
-          <h2 className="text-lg font-bold mb-4">أقسام بنك الأسئلة</h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {sectionsLoading ? (
-              Array.from({ length: 4 }).map((_, i) => (
-                <Card key={i}>
-                  <CardContent className="p-6">
-                    <Skeleton className="h-5 w-48 mb-2" />
-                    <Skeleton className="h-4 w-24" />
-                  </CardContent>
-                </Card>
-              ))
-            ) : (
-              sections?.map((section) => (
-                <Card key={section.name} className="hover-elevate">
-                  <CardContent className="p-6">
-                    <div className="flex items-center justify-between gap-2 flex-wrap">
-                      <h3 className="font-medium text-sm" data-testid={`text-section-${section.name}`}>{section.name}</h3>
-                      <Badge variant="secondary">{section.count} سؤال</Badge>
-                    </div>
-                  </CardContent>
-                </Card>
-              ))
-            )}
-          </div>
         </div>
 
         <Link href="/analytics">

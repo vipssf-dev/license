@@ -6,7 +6,6 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Clock, BookOpen, Play, Timer } from "lucide-react";
 
@@ -22,24 +21,14 @@ export default function ExamSetup() {
   const [questionCount, setQuestionCount] = useState(10);
   const [timeLimitMinutes, setTimeLimitMinutes] = useState(15);
   const [timerEnabled, setTimerEnabled] = useState(true);
-  const [selectedSections, setSelectedSections] = useState<string[]>([]);
   const [selectedPreset, setSelectedPreset] = useState(0);
 
   const { data: sections, isLoading } = useQuery<{ name: string; count: number }[]>({
     queryKey: ["/api/sections"],
   });
 
-  useEffect(() => {
-    if (sections && selectedSections.length === 0) {
-      setSelectedSections(sections.map((s) => s.name));
-    }
-  }, [sections, selectedSections.length]);
-
-  const toggleSection = (section: string) => {
-    setSelectedSections((prev) =>
-      prev.includes(section) ? prev.filter((s) => s !== section) : [...prev, section]
-    );
-  };
+  const totalAvailable = sections?.reduce((sum, s) => sum + s.count, 0) || 0;
+  const allSectionNames = sections?.map((s) => s.name) || [];
 
   const selectPreset = (index: number) => {
     setSelectedPreset(index);
@@ -47,11 +36,7 @@ export default function ExamSetup() {
     setTimeLimitMinutes(EXAM_PRESETS[index].time);
   };
 
-  const maxAvailable = sections
-    ?.filter((s) => selectedSections.includes(s.name))
-    .reduce((sum, s) => sum + s.count, 0) || 0;
-
-  const actualCount = Math.min(questionCount, maxAvailable);
+  const actualCount = Math.min(questionCount, totalAvailable);
 
   const startExam = () => {
     if (!userName.trim()) return;
@@ -59,7 +44,7 @@ export default function ExamSetup() {
 
     const examConfig = {
       questionCount: actualCount,
-      sections: selectedSections,
+      sections: allSectionNames,
       timeLimitMinutes: timerEnabled ? timeLimitMinutes : 0,
       userName: userName.trim(),
     };
@@ -68,7 +53,7 @@ export default function ExamSetup() {
     setLocation("/exam");
   };
 
-  const canStart = userName.trim() && selectedSections.length > 0 && actualCount > 0;
+  const canStart = userName.trim() && actualCount > 0 && !isLoading;
 
   return (
     <div className="flex-1 overflow-auto">
@@ -127,50 +112,22 @@ export default function ExamSetup() {
                   <Input
                     type="number"
                     min={5}
-                    max={maxAvailable}
+                    max={totalAvailable}
                     value={questionCount}
                     onChange={(e) => setQuestionCount(parseInt(e.target.value) || 5)}
                     className="w-24"
                     data-testid="input-question-count"
                   />
-                  <span className="text-sm text-muted-foreground">
-                    (متاح: {maxAvailable} سؤال)
-                  </span>
+                  {isLoading ? (
+                    <Skeleton className="h-5 w-32" />
+                  ) : (
+                    <span className="text-sm text-muted-foreground">
+                      (متاح: {totalAvailable} سؤال)
+                    </span>
+                  )}
                 </div>
               </div>
             </div>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-base">الأقسام المشمولة</CardTitle>
-          </CardHeader>
-          <CardContent>
-            {isLoading ? (
-              <div className="space-y-3">
-                {Array.from({ length: 4 }).map((_, i) => (
-                  <Skeleton key={i} className="h-10 w-full" />
-                ))}
-              </div>
-            ) : (
-              <div className="space-y-3">
-                {sections?.map((section) => (
-                  <label
-                    key={section.name}
-                    className="flex items-center gap-3 p-3 rounded-md border cursor-pointer hover:bg-muted/50 transition-colors"
-                    data-testid={`checkbox-section-${section.name}`}
-                  >
-                    <Checkbox
-                      checked={selectedSections.includes(section.name)}
-                      onCheckedChange={() => toggleSection(section.name)}
-                    />
-                    <span className="flex-1 text-sm font-medium">{section.name}</span>
-                    <Badge variant="secondary">{section.count}</Badge>
-                  </label>
-                ))}
-              </div>
-            )}
           </CardContent>
         </Card>
 
@@ -211,7 +168,7 @@ export default function ExamSetup() {
 
         <div className="flex items-center justify-between gap-4 pb-8">
           <div className="text-sm text-muted-foreground">
-            {actualCount} سؤال من {selectedSections.length} قسم
+            {actualCount} سؤال من {totalAvailable} سؤال متاح
             {timerEnabled && ` - ${timeLimitMinutes} دقيقة`}
           </div>
           <Button

@@ -44,6 +44,11 @@ function App() {
               <main className="flex-1 overflow-hidden flex flex-col">
                 <Router />
               </main>
+              <footer className="shrink-0 border-t bg-muted/30 py-3 px-4 text-center text-xs text-muted-foreground" dir="rtl">
+                <div className="font-semibold text-foreground/80">مدرسة الرياض الابتدائية</div>
+                <div>© 1447 جميع الحقوق محفوظة</div>
+                <div>تصميم وتطوير: صالح سفر الغامدي</div>
+              </footer>
             </div>
           </div>
         </SidebarProvider>
